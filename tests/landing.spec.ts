@@ -31,3 +31,23 @@ test('qualifies a lead in four steps', async ({ page }) => {
 
   await expect(page.getByText('Спасибо! Заявка принята.')).toBeVisible();
 });
+
+test('fits a 320px viewport without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+
+  const sizes = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+
+  expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
+  await expect(page.getByRole('button', { name: 'Открыть меню' })).toBeVisible();
+});
+
+test('keeps every informative image described', async ({ page }) => {
+  await page.goto('/');
+
+  const missingAlt = await page.locator('img:not([alt]), img[alt=""]').count();
+  expect(missingAlt).toBe(0);
+});
